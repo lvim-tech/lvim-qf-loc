@@ -5,8 +5,8 @@ and persist lists, plus a full quickfix workflow: a live **preview**, an **edita
 quickfix that writes back to your files, **context** expand/collapse, and a **browser**
 in the lvim-utils area. Self-contained and crash-safe by design: no FFI, no scroll
 math against the window's internal state, no delimiter parsing of the rendered line.
-Powered by [lvim-ui](https://github.com/lvim-tech/lvim-ui) and
-[lvim-picker](https://github.com/lvim-tech/lvim-fuzzy-picker) (optional, falls back gracefully).
+Powered by [lvim-ui](https://github.com/lvim-tech/lvim-ui) and, optionally,
+[lvim-picker](https://github.com/lvim-tech/lvim-fuzzy-picker).
 
 [![License: BSD-3-Clause](https://img.shields.io/badge/License-BSD--3--Clause-blue.svg)](https://github.com/lvim-tech/lvim-qf-loc/blob/main/LICENSE)
 
@@ -18,7 +18,7 @@ Powered by [lvim-ui](https://github.com/lvim-tech/lvim-ui) and
 - Browse, delete and persist lists from a tabbed popup
 - Save and load lists to/from a per-project JSON file
 - Load diagnostics into the quickfix and browse them
-- Tabbed UI powered by [lvim-ui](https://github.com/lvim-tech/lvim-ui) (optional, falls back gracefully)
+- Tabbed UI powered by [lvim-ui](https://github.com/lvim-tech/lvim-ui)
 
 **Quickfix module**:
 
@@ -57,7 +57,8 @@ Powered by [lvim-ui](https://github.com/lvim-tech/lvim-ui) and
 ## Requirements
 
 - Neovim 0.12+
-- [lvim-ui](https://github.com/lvim-tech/lvim-ui) _(optional — enables the tabbed management popup)_
+- [lvim-ui](https://github.com/lvim-tech/lvim-ui)
+- [lvim-utils](https://github.com/lvim-tech/lvim-utils)
 - [lvim-picker](https://github.com/lvim-tech/lvim-fuzzy-picker) _(optional — enables the area view and the browser)_
 
 > This plugin owns `quickfixtextfunc` and the quickfix window, so any other plugin that also
@@ -79,11 +80,16 @@ lvim-installer installs plugins through Neovim's built-in `vim.pack`, so no exte
 
 ### Native (vim.pack)
 
+[lvim-pack](https://github.com/lvim-tech/lvim-pack) installs and loads the required plugins by itself (from
+`pack.lua`); other plugin managers do not, so list them as below. lvim-picker is optional; it needs lvim-fuzzy.
+
 ```lua
 vim.pack.add({
+    { src = "https://github.com/lvim-tech/lvim-utils" },
     { src = "https://github.com/lvim-tech/lvim-ui" },
-    { src = "https://github.com/lvim-tech/lvim-fuzzy-picker" },
     { src = "https://github.com/lvim-tech/lvim-qf-loc" },
+    -- optional: { src = "https://github.com/lvim-tech/lvim-fuzzy-nvim" },
+    -- optional: { src = "https://github.com/lvim-tech/lvim-fuzzy-picker" },
 })
 require("lvim-qf-loc").setup({})
 ```
@@ -147,7 +153,7 @@ require("lvim-qf-loc").setup({
     title_pos = "center", -- "left" | "center" | "right"
 
     min_height = 1,
-    max_height = 15, -- only without lvim-utils: else the native window shows as many entries as the area browser
+    max_height = 15, -- only when the dock yields no slot: else the native window shows as many entries as the area browser
 
     -- Dock routing for the area BROWSER only (the native quickfix window and the
     -- cursor-preview float are content-fit and never dock consumers):
@@ -187,7 +193,7 @@ require("lvim-qf-loc").setup({
     -- (native view) the floating preview of the entry under the cursor
     preview = {
         enabled = true,
-        max_height = 15, -- only without lvim-utils: else the browser's peek cap (the area's dynamic preview height)
+        max_height = 15, -- only when the dock geometry sets no height: else the browser's peek cap (the area's dynamic preview height)
         -- the title-canon border: a top " " edge only (no ring) that carries the border-title
         border = { "", " ", "", "", "", "", "", "" },
         hl = "Visual", -- the focused line's highlight in the preview

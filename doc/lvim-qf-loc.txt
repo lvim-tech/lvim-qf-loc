@@ -37,9 +37,12 @@ write is verified against the file before it is applied.
 2. REQUIREMENTS                                    *lvim-qf-loc-requirements*
 
   - Neovim 0.12+.
-  - lvim-ui (optional) — enables the tabbed management popup.
+  - lvim-ui and lvim-utils.
   - lvim-picker (optional) — enables the "area" view and the browser.
-    The native view works without either.
+    The native view works without it.
+
+lvim-pack installs and loads the required plugins by itself (from pack.lua);
+other plugin managers do not, so list them yourself.
 
 This plugin owns 'quickfixtextfunc' and the quickfix window, so any other
 plugin claiming them will conflict — keep only one. See |lvim-qf-loc-health|.
@@ -208,7 +211,7 @@ and the cursor-preview float are content-fit and are NEVER dock consumers.
 
       preview = {                      -- (native view) floating preview
           enabled = true,
-          max_height = 15,             -- without lvim-utils; else the browser's peek cap
+          max_height = 15,             -- when the dock sets none; else the browser's peek cap
           border = { "", " ", "", "", "", "", "", "" },
           hl = "Visual",
           position = "auto",           -- "auto" | "always" | "never"

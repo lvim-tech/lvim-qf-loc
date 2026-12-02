@@ -5,8 +5,6 @@
 --
 ---@module "lvim-qf-loc.health"
 
-local config = require("lvim-qf-loc.config")
-
 local M = {}
 
 local health = vim.health
@@ -26,6 +24,20 @@ function M.check()
     else
         health.error("Neovim >= 0.12 is required (the lvim-tech set targets 0.12)")
     end
+
+    local missing = false
+    for _, dep in ipairs({ { "lvim-utils.utils", "lvim-utils" }, { "lvim-ui", "lvim-ui" } }) do
+        if pcall(require, dep[1]) then
+            ok(dep[2] .. " found")
+        else
+            missing = true
+            health.error(dep[2] .. " not found — it is required (install lvim-tech/" .. dep[2] .. ")")
+        end
+    end
+    if missing then
+        return
+    end
+    local config = require("lvim-qf-loc.config")
 
     -- lvim-picker: required by the area view + the browser (the popup, `:LvimQf browse` / `diagnostics`).
     local has_picker = pcall(require, "lvim-picker")

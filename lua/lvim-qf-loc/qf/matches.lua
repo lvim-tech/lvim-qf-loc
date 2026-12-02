@@ -129,7 +129,7 @@ function M.mark_list(buf, pattern, items)
     end
 end
 
---- The match colours: the lvim-ui ones (the same as a grep in the picker), plain fallbacks without it.
+--- The match colours: the lvim-ui ones (the same as a grep in the picker), plain links while those are undefined.
 function M.define_highlights()
     local ui = not vim.tbl_isempty(vim.api.nvim_get_hl(0, { name = "LvimUiMsgAreaMatch" }))
     vim.api.nvim_set_hl(0, "LvimQfLocMatch", { link = ui and "LvimUiMsgAreaMatch" or "Search" })
