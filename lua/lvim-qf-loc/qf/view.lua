@@ -59,14 +59,11 @@ end
 ---   zone handoff's own flush painted the screen mid-way (cleared, before the windows were redrawn) — a blank
 ---   frame between the two views
 local function smooth(fn, zone)
-    local okd, dim = pcall(require, "lvim-utils.dim")
-    local held = okd and type(dim.hold_backdrop) == "function"
-    if held then
-        dim.hold_backdrop(true)
-    end
-    local oks, surface = pcall(require, "lvim-ui.surface")
+    local dim = require("lvim-utils.dim")
+    local surface = require("lvim-ui.surface")
+    dim.hold_backdrop(true)
     local ok, err = pcall(function()
-        if zone and oks and type(surface.zone_handoff) == "function" then
+        if zone then
             surface.zone_handoff(fn)
         else
             local lz = vim.o.lazyredraw
@@ -79,9 +76,7 @@ local function smooth(fn, zone)
             end
         end
     end)
-    if held then
-        dim.release_backdrop_when_settled()
-    end
+    dim.release_backdrop_when_settled()
     if not ok then
         vim.notify("lvim-qf-loc: " .. tostring(err), vim.log.levels.WARN)
     end

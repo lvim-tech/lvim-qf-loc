@@ -23,22 +23,8 @@ M.setup = function(user_config)
     if user_config ~= nil then
         -- merge IN PLACE into the live config table (config.lua is the single source of truth): every module
         -- does `require("lvim-qf-loc.config")` and gets THIS table, so user overrides must mutate it, not
-        -- replace the local. Use the shared lvim-utils merge (array-replace) when present, else an equivalent.
-        local ok, utils = pcall(require, "lvim-utils.utils")
-        if ok and type(utils.merge) == "function" then
-            utils.merge(config, user_config)
-        else
-            local function merge(target, opts)
-                for k, v in pairs(opts or {}) do
-                    if type(v) == "table" and type(target[k]) == "table" and not vim.islist(v) then
-                        merge(target[k], v)
-                    else
-                        target[k] = v
-                    end
-                end
-            end
-            merge(config, user_config)
-        end
+        -- replace the local. The shared lvim-utils merge replaces arrays.
+        require("lvim-utils.utils").merge(config, user_config)
         ui.reset()
     end
     -- bring in Neovim's built-in `:Cfilter` / `:Lfilter` (an opt plugin, not auto-loaded) — a natural companion

@@ -39,17 +39,13 @@ end
 
 --- Open the cheatsheet float for the quickfix keys.
 function M.show()
-    local ok_ui, ui = pcall(require, "lvim-ui")
-    if not ok_ui then
-        return
-    end
     local close = { "q", "<Esc>" }
     if config.edit and config.edit.keys and config.edit.keys.help then
         close[#close + 1] = config.edit.keys.help
     end
     -- The rows / striping / colours / window are the shared component's (`lvim-ui.help`); this module only
     -- supplies the LIVE key rows.
-    ui.help({ title = "QUICKFIX KEYMAPS", items = entries(), close_keys = close })
+    require("lvim-ui").help({ title = "QUICKFIX KEYMAPS", items = entries(), close_keys = close })
 end
 
 return M

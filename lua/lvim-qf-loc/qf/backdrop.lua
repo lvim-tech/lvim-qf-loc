@@ -17,10 +17,7 @@ local ID = "lvim-qf-loc-native"
 --- The backdrop look the browser would get: `{ mode, amount }`, or nil (none configured, or a transparent editor).
 ---@return { mode: string, amount: number }?
 local function look()
-    local okd, dock = pcall(require, "lvim-utils.dock")
-    if not (okd and type(dock.slot) == "function") then
-        return nil
-    end
+    local dock = require("lvim-utils.dock")
     local ok, slot = pcall(dock.slot, config.browser.layout or "area", {})
     local bd = ok and slot and slot.backdrop
     if not bd or bd.enabled == false then
@@ -48,9 +45,9 @@ end
 --- Dim the editor behind the native list window `qwin` (idempotent), until that window closes.
 ---@param qwin integer
 function M.attach(qwin)
-    local okm, dim = pcall(require, "lvim-utils.dim")
+    local dim = require("lvim-utils.dim")
     local l = look()
-    if not (okm and type(dim.apply_backdrop) == "function" and l and api.nvim_win_is_valid(qwin)) then
+    if not (l and api.nvim_win_is_valid(qwin)) then
         return
     end
     -- a real list window only (a `:colder` sets the hidden list up in Neovim's temporary "autocmd" window)

@@ -5,9 +5,9 @@
 return {
     requires = {
         "lvim-tech/lvim-ui",
+        "lvim-tech/lvim-utils",
     },
     optional = {
         "lvim-tech/lvim-fuzzy-picker",
-        "lvim-tech/lvim-utils",
     },
 }

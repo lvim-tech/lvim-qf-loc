@@ -222,9 +222,6 @@ end
 ---@param loclist_win integer?
 local function open(kind, tab_selector, loclist_win)
     local instance = require("lvim-qf-loc.ui").get()
-    if not instance then
-        return
-    end
     -- Normalised setter to ONE `(list, action, what)` signature: `setqflist` takes those three, but
     -- `setloclist` prepends a window-number arg — so calling the raw fn with a leading `0` blew up `setqflist`
     -- with "too many arguments" (the Quickfix → Load path). The wrapper hides that difference.

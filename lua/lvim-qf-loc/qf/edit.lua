@@ -293,11 +293,8 @@ local function dim_group(group)
     if dim_cache[name] then
         return name
     end
-    local okc, c = pcall(require, "lvim-utils.colors")
-    local okh, hl = pcall(require, "lvim-utils.highlight")
-    if not (okc and okh and c.bg) then
-        return group -- no palette → leave it undimmed rather than break the colour
-    end
+    local c = require("lvim-utils.colors")
+    local hl = require("lvim-utils.highlight")
     local src = api.nvim_get_hl(0, { name = group, link = false })
     local def = { italic = src.italic, bold = src.bold, underline = src.underline }
     if src.fg then
@@ -441,33 +438,21 @@ local function define_highlights()
     for k in pairs(dim_cache) do -- the dimmed context copies are palette-derived; recompute on a theme change
         dim_cache[k] = nil
     end
-    local okc, c = pcall(require, "lvim-utils.colors")
-    local okh, hl = pcall(require, "lvim-utils.highlight")
-    if okc and okh and c.blue then
-        hl.register({
-            LvimQfLocFile = { fg = c.blue },
-            LvimQfLocLnum = { fg = c.yellow }, -- the middle line/col column
-            LvimQfLocSep = { fg = c.red },
-            LvimQfLocCursorLine = { bg = hl.blend(c.blue, c.bg, 0.2) }, -- the active row, a blue tint
-            -- context rows (zo/zc): a single muted colour so they read as background, not as matches
-            LvimQfLocContext = { fg = c.comment or hl.blend(c.fg, c.bg, 0.5), italic = true },
-            -- the panel's top bar (a key-button bar, modern-view style): the bar bg + the brighter key box +
-            -- the label, the lvim-utils tint canon (key 0.4, bar/label 0.2).
-            LvimQfLocWinbar = { fg = c.blue, bg = hl.blend(c.blue, c.bg, 0.2) },
-            LvimQfLocBarKey = { fg = c.blue, bg = hl.blend(c.blue, c.bg, 0.4), bold = true },
-            LvimQfLocBarLabel = { fg = c.yellow, bg = hl.blend(c.yellow, c.bg, 0.2) }, -- the label: yellow on a yellow tint
-        })
-    else
-        for name, link in pairs({
-            LvimQfLocFile = "Directory",
-            LvimQfLocLnum = "WarningMsg",
-            LvimQfLocSep = "ErrorMsg",
-            LvimQfLocCursorLine = "CursorLine",
-            LvimQfLocContext = "Comment",
-        }) do
-            pcall(api.nvim_set_hl, 0, name, { link = link, default = true })
-        end
-    end
+    local c = require("lvim-utils.colors")
+    local hl = require("lvim-utils.highlight")
+    hl.register({
+        LvimQfLocFile = { fg = c.blue },
+        LvimQfLocLnum = { fg = c.yellow }, -- the middle line/col column
+        LvimQfLocSep = { fg = c.red },
+        LvimQfLocCursorLine = { bg = hl.blend(c.blue, c.bg, 0.2) }, -- the active row, a blue tint
+        -- context rows (zo/zc): a single muted colour so they read as background, not as matches
+        LvimQfLocContext = { fg = c.comment or hl.blend(c.fg, c.bg, 0.5), italic = true },
+        -- the panel's top bar (a key-button bar, modern-view style): the bar bg + the brighter key box +
+        -- the label, the lvim-utils tint canon (key 0.4, bar/label 0.2).
+        LvimQfLocWinbar = { fg = c.blue, bg = hl.blend(c.blue, c.bg, 0.2) },
+        LvimQfLocBarKey = { fg = c.blue, bg = hl.blend(c.blue, c.bg, 0.4), bold = true },
+        LvimQfLocBarLabel = { fg = c.yellow, bg = hl.blend(c.yellow, c.bg, 0.2) }, -- the label: yellow on a yellow tint
+    })
 end
 
 ---@type fun(qbuf: integer, owner_win: integer?, mode: string)  forward declaration: the band's buttons run
@@ -1224,10 +1209,7 @@ function M.setup()
     define_highlights()
     local hlgroup = api.nvim_create_augroup("LvimQfLocEditHl", { clear = true })
     api.nvim_create_autocmd("ColorScheme", { group = hlgroup, callback = define_highlights })
-    local okc, colors = pcall(require, "lvim-utils.colors")
-    if okc and type(colors.on_change) == "function" then
-        pcall(colors.on_change, define_highlights)
-    end
+    require("lvim-utils.colors").on_change(define_highlights)
     local group = api.nvim_create_augroup("LvimQfLocEditSetup", { clear = true })
     api.nvim_create_autocmd("FileType", {
         group = group,

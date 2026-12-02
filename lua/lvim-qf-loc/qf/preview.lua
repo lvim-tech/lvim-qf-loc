@@ -19,34 +19,21 @@ local win
 local scratch
 
 --- Define the footer highlight groups from the lvim-utils palette (file = blue, labels = yellow, numbers =
---- green, separators dim, the 󰅂 marker an accent) so they track the theme; when lvim-utils is absent, link to
---- always-present groups. Idempotent — safe to call again on a colorscheme change.
+--- green, separators dim, the 󰅂 marker an accent) so they track the theme. Idempotent — safe to call again
+--- on a colorscheme change.
 local function define_highlights()
-    local okc, c = pcall(require, "lvim-utils.colors")
-    local okh, hl = pcall(require, "lvim-utils.highlight")
-    if okc and okh and c.blue then
-        -- one blue foreground for the whole title (text + separators), on the blue tint background (the
-        -- lvim-utils convention: the accent blended 0.3 toward the bg)
-        local tint = hl.blend(c.blue, c.bg, 0.3)
-        hl.register({
-            LvimQfLocPreviewFile = { fg = c.blue, bold = true, bg = tint },
-            LvimQfLocPreviewLabel = { fg = c.blue, bg = tint },
-            LvimQfLocPreviewNum = { fg = c.blue, bg = tint },
-            LvimQfLocPreviewSep = { fg = c.blue, bg = tint },
-            LvimQfLocPreviewMarker = { fg = c.orange, bold = true },
-        })
-    else
-        local links = {
-            LvimQfLocPreviewFile = "Directory",
-            LvimQfLocPreviewLabel = "Directory",
-            LvimQfLocPreviewNum = "Directory",
-            LvimQfLocPreviewSep = "Directory",
-            LvimQfLocPreviewMarker = "Special",
-        }
-        for name, link in pairs(links) do
-            pcall(api.nvim_set_hl, 0, name, { link = link, default = true })
-        end
-    end
+    local c = require("lvim-utils.colors")
+    local hl = require("lvim-utils.highlight")
+    -- one blue foreground for the whole title (text + separators), on the blue tint background (the
+    -- lvim-utils convention: the accent blended 0.3 toward the bg)
+    local tint = hl.blend(c.blue, c.bg, 0.3)
+    hl.register({
+        LvimQfLocPreviewFile = { fg = c.blue, bold = true, bg = tint },
+        LvimQfLocPreviewLabel = { fg = c.blue, bg = tint },
+        LvimQfLocPreviewNum = { fg = c.blue, bg = tint },
+        LvimQfLocPreviewSep = { fg = c.blue, bg = tint },
+        LvimQfLocPreviewMarker = { fg = c.orange, bold = true },
+    })
     require("lvim-qf-loc.qf.matches").define_highlights()
 end
 
@@ -66,23 +53,16 @@ function M.setup()
         group = api.nvim_create_augroup("LvimQfLocPreviewHl", { clear = true }),
         callback = define_highlights,
     })
-    local ok, colors = pcall(require, "lvim-utils.colors")
-    if ok and type(colors.on_change) == "function" then
-        pcall(colors.on_change, define_highlights)
-    end
+    require("lvim-utils.colors").on_change(define_highlights)
 end
 
 --- The PREVIEW float's own border, resolved from `config.preview.border` (the title-canon top " " edge that
 --- carries the centered border-title). It is run through `lvim-ui.util.resolve_border` (the chassis
 --- normalizer) because the padded representation — empty corners between " " edges — is rejected by
---- `nvim_open_win` directly. Falls back to a plain "rounded" string when lvim-utils is absent.
+--- `nvim_open_win` directly.
 ---@return string|string[]
 local function preview_border()
-    local ok, util = pcall(require, "lvim-ui.util")
-    if ok and util.resolve_border then
-        return util.resolve_border(config.preview.border)
-    end
-    return "rounded" -- standalone fallback (lvim-utils absent; a native string border nvim accepts as-is)
+    return require("lvim-ui.util").resolve_border(config.preview.border)
 end
 
 --- The centered TOP title: `<file> 󰅂 line <lnum> 󰅂 col <col>` as a coloured box — tight (no column padding).
@@ -134,12 +114,12 @@ end
 
 --- The preview's height cap: the area browser's PEEK cap (lvim-utils `dock.geometry.area.height_peek`, else its
 --- `height` — the Control Center's "Area dynamic preview height"), so the native preview and the browser's peek are
---- the same height under the same settings; a value ≤ 1 is a fraction of the screen. Without lvim-utils:
---- `config.preview.max_height`.
+--- the same height under the same settings; a value ≤ 1 is a fraction of the screen. When the geometry sets no
+--- usable height: `config.preview.max_height`.
 ---@return integer
 local function height_cap()
-    local ok, uconf = pcall(require, "lvim-utils.config")
-    local g = ok and type(uconf) == "table" and uconf.dock and uconf.dock.geometry and uconf.dock.geometry.area
+    local uconf = require("lvim-utils.config")
+    local g = uconf.dock and uconf.dock.geometry and uconf.dock.geometry.area
     local frac = type(g) == "table" and (g.height_peek or g.height) or nil
     if type(frac) == "number" and frac > 0 then
         return math.max(3, frac <= 1 and math.floor(vim.o.lines * frac) or math.floor(frac))

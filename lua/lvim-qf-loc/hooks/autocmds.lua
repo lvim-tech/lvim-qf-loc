@@ -17,17 +17,15 @@ local M = {}
 --- height auto"). The browser fills the AREA slot of the central dock geometry (lvim-utils `dock.slot("area")`),
 --- but spends rows of it on its chrome (title, query, list bar, footer — `browser.chrome_rows()`); the native
 --- window's only chrome is its button band. So the cap is the slot less the browser's chrome, plus the band.
---- Without lvim-utils: `config.max_height`, fitted.
+--- When the dock yields no slot: `config.max_height`, fitted.
 ---@return integer cap, boolean fit
 local function height_cap()
-    local ok, dock = pcall(require, "lvim-utils.dock")
-    if ok and type(dock.slot) == "function" then
-        local ok_s, slot = pcall(dock.slot, "area")
-        if ok_s and type(slot) == "table" and (slot.height or 0) > 0 then
-            local band = (config.view == "native" and config.edit.enabled) and 1 or 0
-            local rows = slot.height - require("lvim-qf-loc.qf.browser").chrome_rows()
-            return math.max(1, rows) + band, slot.height_auto ~= false
-        end
+    local dock = require("lvim-utils.dock")
+    local ok_s, slot = pcall(dock.slot, "area")
+    if ok_s and type(slot) == "table" and (slot.height or 0) > 0 then
+        local band = (config.view == "native" and config.edit.enabled) and 1 or 0
+        local rows = slot.height - require("lvim-qf-loc.qf.browser").chrome_rows()
+        return math.max(1, rows) + band, slot.height_auto ~= false
     end
     return config.max_height, true
 end

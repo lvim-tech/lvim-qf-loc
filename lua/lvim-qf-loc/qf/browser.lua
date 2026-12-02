@@ -50,10 +50,10 @@ local function measure_chrome(handle, layout)
     end
     vim.defer_fn(function()
         local lw = handle.is_open() and handle.list_win and handle.list_win()
-        local okd, dock = pcall(require, "lvim-utils.dock")
-        if not (lw and okd and type(dock.slot) == "function") then
+        if not lw then
             return
         end
+        local dock = require("lvim-utils.dock")
         local items = handle.visible()
         local shown = vim.fn.line("w$", lw) - vim.fn.line("w0", lw) + 1
         local ok, slot = pcall(dock.slot, "area")
@@ -367,12 +367,10 @@ end
 
 --- Close the browser if it is open (the view switch, run as a command while it shows).
 function M.close()
-    local okd, dock = pcall(require, "lvim-utils.dock")
-    if okd and type(dock.entries) == "function" then
-        for _, e in ipairs(dock.entries()) do
-            if e.id == "lvim-picker:" .. KEY then
-                dock.close(e.key)
-            end
+    local dock = require("lvim-utils.dock")
+    for _, e in ipairs(dock.entries()) do
+        if e.id == "lvim-picker:" .. KEY then
+            dock.close(e.key)
         end
     end
     local oks, source = pcall(require, "lvim-picker.source")
