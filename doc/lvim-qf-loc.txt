@@ -156,7 +156,7 @@ uses only public window APIs — no FFI, no scroll math.
 
 `config.preview.scroll_down`/`scroll_up` (default `<C-d>`/`<C-u>`) scroll the
 preview a half-page from the list; `config.preview.position`
-("auto"|"always"|"never") controls whether the title shows `line N │ col M`.
+`("auto"|"always"|"never")` controls whether the title shows `line N │ col M`.
 Disable the preview with `config.preview.enabled = false`.
 
 ==============================================================================
