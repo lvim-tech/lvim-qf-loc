@@ -56,7 +56,7 @@ Powered by [lvim-ui](https://github.com/lvim-tech/lvim-ui) and, optionally,
 
 ## Requirements
 
-- Neovim 0.12+
+- Neovim 0.13+
 - [lvim-ui](https://github.com/lvim-tech/lvim-ui)
 - [lvim-utils](https://github.com/lvim-tech/lvim-utils)
 - [lvim-picker](https://github.com/lvim-tech/lvim-fuzzy-picker) _(optional — enables the area view and the browser)_
@@ -66,7 +66,7 @@ Powered by [lvim-ui](https://github.com/lvim-tech/lvim-ui) and, optionally,
 
 ## Installation
 
-Requires Neovim >= 0.12.
+Requires Neovim >= 0.13.
 
 ### lvim-installer (recommended)
 

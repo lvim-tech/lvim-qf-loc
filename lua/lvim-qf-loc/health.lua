@@ -18,11 +18,11 @@ function M.check()
     start("lvim-qf-loc")
 
     -- Neovim version: the editable extmarks + inline virtual text the qf module relies on need 0.10; the floor
-    -- checked is the set's, 0.12 — a REQUIREMENT now, not the old 0.10 recommendation.
-    if vim.fn.has("nvim-0.12") == 1 then
+    -- checked is the set's, 0.13 — a REQUIREMENT now, not the old 0.10 recommendation.
+    if vim.fn.has("nvim-0.13") == 1 then
         ok("Neovim " .. tostring(vim.version()))
     else
-        health.error("Neovim >= 0.12 is required (the lvim-tech set targets 0.12)")
+        health.error("Neovim >= 0.13 is required (the lvim-tech set targets 0.13)")
     end
 
     local missing = false
